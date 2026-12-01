@@ -1,18 +1,19 @@
 package com.commonsso.platform.service;
 
-import com.commonsso.platform.model.entity.Account;
+import com.commonsso.platform.model.dto.security.AccountDTO;
+import com.commonsso.platform.model.dto.security.AccountRegistrationRequestDTO;
 
 import java.util.UUID;
 
 public interface AccountService {
 
-    Account register(String username, String email, String displayName, String rawPassword);
+    AccountDTO register(AccountRegistrationRequestDTO accountRegistrationRequestDTO);
 
-    Account getAccount(UUID id);
+    AccountDTO getAccount(UUID id);
 
-    Account getByUsername(String username);
+    AccountDTO getByUsername(String username);
 
-    Account verifyEmail(UUID accountId);
+    AccountDTO verifyEmail(UUID accountId);
 
-    Account updateStatus(UUID accountId, String status);
+    AccountDTO updateStatus(UUID accountId, String status);
 }

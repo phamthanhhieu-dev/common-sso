@@ -64,12 +64,14 @@ public final class Const {
     }
 
     public static final class Domain {
+        public static final String ACCOUNT = "/account";
         public static final String SERVICE_OAUTH_CLIENT = "/service-oauth-client";
     }
 
     public static final class Path {
         public static final String API = "/api";
         public static final String LOGIN = "/login";
+        public static final String REGISTER = "/register";
     }
 
     public static class Formatter {

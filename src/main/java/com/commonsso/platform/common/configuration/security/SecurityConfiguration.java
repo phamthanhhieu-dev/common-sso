@@ -1,11 +1,13 @@
 package com.commonsso.platform.common.configuration.security;
 
 import com.commonsso.platform.common.configuration.logging.ApiLoggingFilter;
+import com.commonsso.platform.common.constant.Const;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
@@ -60,6 +62,7 @@ public class SecurityConfiguration {
                 .authenticationProvider(accountAuthenticationProvider)
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.POST, Const.Path.API + Const.Version.V1 + Const.Domain.ACCOUNT + Const.Path.REGISTER).permitAll()
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
