@@ -2,6 +2,8 @@ package com.commonsso.platform.service.impl;
 
 import com.commonsso.platform.common.constant.Const;
 import com.commonsso.platform.common.exception.LogicException;
+import com.commonsso.platform.model.dto.security.AccountDTO;
+import com.commonsso.platform.model.dto.security.AccountRegistrationRequestDTO;
 import com.commonsso.platform.model.entity.Account;
 import com.commonsso.platform.model.entity.Principal;
 import com.commonsso.platform.repository.AccountRepository;
@@ -23,7 +25,11 @@ public class AccountServiceImpl implements AccountService {
     private final AccountCredentialServiceImpl accountCredentialServiceImpl;
 
     @Transactional
-    public Account register(String username, String email, String displayName, String rawPassword) {
+    public AccountDTO register(AccountRegistrationRequestDTO accountRegistrationRequestDTO) {
+        String username = accountRegistrationRequestDTO.getUsername();
+        String email = accountRegistrationRequestDTO.getEmail();
+        String rawPassword = accountRegistrationRequestDTO.getPassword();
+        String displayName = accountRegistrationRequestDTO.getDisplayName();
         if (username == null || username.isBlank()
                 || email == null || email.isBlank()
                 || rawPassword == null || rawPassword.isBlank()) {
@@ -58,39 +64,48 @@ public class AccountServiceImpl implements AccountService {
         account = accountRepository.save(account);
         accountCredentialServiceImpl.createCredential(account, rawPassword);
 
-        return account;
+        return toDTO(account);
     }
 
-    public Account getAccount(UUID id) {
-        return accountRepository.findById(id)
-                .orElseThrow(() -> new LogicException("GAA_00001", "account.not.found"));
+    public AccountDTO getAccount(UUID id) {
+        return toDTO(loadAccount(id));
     }
 
-    public Account getByUsername(String username) {
-        return accountRepository.findByUsername(username)
+    public AccountDTO getByUsername(String username) {
+        Account account = accountRepository.findByUsername(username)
                 .orElseThrow(() -> new LogicException("GBUNA_00001", "account.not.found"));
+        return toDTO(account);
     }
 
     @Transactional
-    public Account verifyEmail(UUID accountId) {
-        Account account = getAccount(accountId);
+    public AccountDTO verifyEmail(UUID accountId) {
+        Account account = loadAccount(accountId);
         account.setEmailVerified(true);
         account.setStatus(Const.Status.ACTIVE);
 
-        return accountRepository.save(account);
+        return toDTO(accountRepository.save(account));
     }
 
     @Transactional
-    public Account updateStatus(UUID accountId, String status) {
+    public AccountDTO updateStatus(UUID accountId, String status) {
         if (!Const.Status.ACTIVE.equals(status) && !Const.Status.DISABLED.equals(status) && !Const.Status.LOCKED.equals(status)) {
             throw new LogicException("USA_00001", "account.status.invalid");
         }
 
-        Account account = getAccount(accountId);
+        Account account = loadAccount(accountId);
         account.setStatus(status);
 
         principalService.updateStatus(account.getPrincipal().getId(), status);
 
-        return accountRepository.save(account);
+        return toDTO(accountRepository.save(account));
+    }
+
+    private AccountDTO toDTO(Account account) {
+        return new AccountDTO(account.getId(), account.getUsername(), account.getEmail(), account.getDisplayName(), account.getStatus(), account.isEmailVerified());
+    }
+
+    private Account loadAccount(UUID id) {
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new LogicException("GAA_00001", "account.not.found"));
     }
 }

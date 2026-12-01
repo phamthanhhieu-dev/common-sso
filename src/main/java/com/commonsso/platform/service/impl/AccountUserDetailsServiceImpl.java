@@ -1,7 +1,6 @@
 package com.commonsso.platform.service.impl;
 
 import com.commonsso.platform.common.constant.Const;
-import com.commonsso.platform.common.exception.LogicException;
 import com.commonsso.platform.model.entity.Account;
 import com.commonsso.platform.model.entity.AccountCredential;
 import com.commonsso.platform.repository.AccountCredentialRepository;
@@ -12,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,10 +31,10 @@ public class AccountUserDetailsServiceImpl implements AccountUserDetailsService 
     @Override
     public UserDetails loadUserByUsername(String username) {
         Account account = accountRepository.findByUsername(username)
-                .orElseThrow(() -> new LogicException("LUBU_00001", "account.not.found"));
+                .orElseThrow(() -> new UsernameNotFoundException("Invalid username or password"));
 
         AccountCredential credential = accountCredentialRepository.findByAccountId(account.getId())
-                .orElseThrow(() -> new LogicException("LUBU_00002", "credential.not.found"));
+                .orElseThrow(() -> new UsernameNotFoundException("Invalid username or password"));
 
         String accountStatus = account.getStatus();
         String principalStatus = account.getPrincipal().getStatus();
